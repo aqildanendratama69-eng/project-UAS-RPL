@@ -60,9 +60,7 @@ class ProdukController extends Controller
 
         $summary = [
             'total_produk' => $rawProducts->count(),
-            'total_stok' => $rawProducts->sum('stock'),
-            'stok_menipis' => $rawProducts->filter(fn ($product) => $product['stock'] > 0 && $product['stock'] <= $product['min_stock'])->count(),
-            'stok_habis' => $rawProducts->filter(fn ($product) => $product['stock'] <= 0)->count(),
+            'total_varian_kategori' => $rawProducts->pluck('category')->unique()->count(),
         ];
 
         $perPage = 8;
