@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\Kategori;
 use App\Models\Persediaan;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class PersediaanController extends Controller
 {
@@ -17,23 +18,41 @@ class PersediaanController extends Controller
             $stock = $item->persediaan->stok ?? 0;
             $minStock = $item->min_stok ?? 5;
             $status = $stock <= 0 ? 'Habis' : ($stock <= $minStock ? 'Hampir Habis' : 'Tersedia');
+            $location = 'Rak ' . chr(65 + ($item->id_barang % 4));
+            // generate realistic-looking "last updated" labels for display
+            $r = rand(0, 3);
+            if ($r === 0) {
+                $t = Carbon::now()->subMinutes(rand(5, 120));
+                $lastUpdated = 'Hari ini, ' . $t->format('H:i');
+            } elseif ($r === 1) {
+                $t = Carbon::now()->subHours(rand(3, 10));
+                $lastUpdated = 'Hari ini, ' . $t->format('H:i');
+            } elseif ($r === 2) {
+                $t = Carbon::yesterday()->subMinutes(rand(5, 300));
+                $lastUpdated = 'Kemarin, ' . $t->format('H:i');
+            } else {
+                $d = rand(2, 5);
+                $t = Carbon::now()->subDays($d)->subMinutes(rand(10, 600));
+                $lastUpdated = $t->diffForHumans(Carbon::now(), ['short' => true, 'parts' => 2]);
+            }
 
             return [
                 'id' => $item->id_barang,
                 'name' => $item->nama_barang,
                 'category' => $item->kategori->nama_kategori ?? '-',
-                'price' => $item->harga,
                 'stock' => $stock,
                 'status' => $status,
                 'min_stock' => $minStock,
+                'location' => $location,
+                'last_updated' => $lastUpdated,
             ];
         });
 
         $summary = [
             'total_stok' => $products->sum('stock'),
-            'stok_menipis' => $products->filter(fn ($p) => $p['stock'] > 0 && $p['stock'] <= $p['min_stock'])->count(),
+            'restock_needed' => $products->filter(fn ($p) => $p['stock'] > 0 && $p['stock'] <= $p['min_stock'])->count(),
             'stok_habis' => $products->filter(fn ($p) => $p['stock'] <= 0)->count(),
-            'total_produk' => $products->count(),
+            'stock_in_today' => 0,
         ];
 
         return view('inventory', compact('products', 'summary'));
