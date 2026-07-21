@@ -6,23 +6,27 @@ use App\Models\Barang;
 use App\Models\Transaksi;
 use App\Models\Persediaan;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $dashboardData = $this->getPeriodData($request->query('period', 'daily'));
+        $chartLabels = $dashboardData['chartLabels'];
+        $chartData = $dashboardData['chartData'];
+
         $jumlahBarang = Barang::count();
-        $jumlahTransaksi = Transaksi::count();
         $jumlahPelanggan = User::count();
-        $totalPendapatan = Transaksi::sum('total_harga');
         $stokMenipis = Persediaan::where('stok', '>', 0)->where('stok', '<=', 10)->count();
 
         $summary = [
             'products' => $jumlahBarang,
-            'orders' => $jumlahTransaksi,
+            'orders' => $dashboardData['totalOrders'],
             'customers' => $jumlahPelanggan,
-            'revenue' => 'Rp ' . number_format($totalPendapatan, 0, ',', '.'),
-            'revenue_raw' => $totalPendapatan,
+            'revenue' => 'Rp ' . number_format($dashboardData['totalRevenue'], 0, ',', '.'),
+            'revenue_raw' => $dashboardData['totalRevenue'],
             'low_stock' => $stokMenipis,
         ];
 
@@ -39,14 +43,6 @@ class DashboardController extends Controller
                     'date' => $item->tanggal_transaksi,
                 ];
             });
-
-        $chartLabels = [];
-        $chartData = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $date = now()->subDays($i);
-            $chartLabels[] = $date->translatedFormat('d M');
-            $chartData[] = (int) Transaksi::whereDate('tanggal_transaksi', $date)->sum('total_harga');
-        }
 
         $topProducts = Barang::withCount('detailTransaksi')
             ->orderByDesc('detail_transaksi_count')
@@ -88,7 +84,69 @@ class DashboardController extends Controller
             'chartLabels',
             'chartData',
             'topProducts',
-            'activities'
+            'activities',
+            'dashboardData'
         ));
+    }
+
+    public function data(Request $request)
+    {
+        $dashboardData = $this->getPeriodData($request->query('period', 'daily'));
+
+        return response()->json($dashboardData);
+    }
+
+    protected function getPeriodData(string $period = 'daily'): array
+    {
+        $period = in_array($period, ['daily', 'weekly', 'monthly']) ? $period : 'daily';
+        $labels = [];
+        $data = [];
+        $now = Carbon::now();
+
+        if ($period === 'weekly') {
+            $start = $now->copy()->subDays(6)->startOfDay();
+            $end = $now->copy()->endOfDay();
+            for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
+                $labels[] = $date->translatedFormat('d M');
+                $data[] = (int) Transaksi::whereDate('tanggal_transaksi', $date)->sum('total_harga');
+            }
+            $rangeLabel = $start->translatedFormat('d M Y') . ' - ' . $end->translatedFormat('d M Y');
+        } elseif ($period === 'monthly') {
+            $start = $now->copy()->startOfMonth();
+            $end = $now->copy()->endOfMonth();
+            for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
+                $labels[] = $date->format('d');
+                $data[] = (int) Transaksi::whereDate('tanggal_transaksi', $date)->sum('total_harga');
+            }
+            $rangeLabel = $start->translatedFormat('d M Y') . ' - ' . $end->translatedFormat('d M Y');
+        } else {
+            $start = $now->copy()->startOfDay();
+            $end = $now->copy()->endOfDay();
+            for ($hour = 0; $hour < 24; $hour++) {
+                $labels[] = str_pad($hour, 2, '0', STR_PAD_LEFT) . ':00';
+                $data[] = (int) Transaksi::whereDate('tanggal_transaksi', $now)
+                    ->whereRaw('HOUR(tanggal_transaksi) = ?', [$hour])
+                    ->sum('total_harga');
+            }
+            $rangeLabel = $start->translatedFormat('d M Y');
+        }
+
+        $totalOrders = Transaksi::whereBetween('tanggal_transaksi', [$start, $end])->count();
+        $totalRevenue = Transaksi::whereBetween('tanggal_transaksi', [$start, $end])->sum('total_harga');
+
+        return [
+            'period' => $period,
+            'period_label' => match ($period) {
+                'weekly' => 'Mingguan',
+                'monthly' => 'Bulanan',
+                default => 'Harian',
+            },
+            'date_range_label' => $rangeLabel,
+            'totalOrders' => $totalOrders,
+            'totalRevenue' => $totalRevenue,
+            'formattedRevenue' => 'Rp ' . number_format($totalRevenue, 0, ',', '.'),
+            'chartLabels' => $labels,
+            'chartData' => $data,
+        ];
     }
 }

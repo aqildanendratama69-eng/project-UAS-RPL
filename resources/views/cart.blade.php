@@ -124,22 +124,46 @@
                             <p class="text-sm uppercase tracking-[0.2em] text-slate-500">Metode Pembayaran</p>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-sky-500">
-                                    <input type="radio" name="payment_method" value="cash" checked class="h-4 w-4 text-sky-600" />
+                                    <input type="radio" name="payment_method" value="cash" checked class="h-4 w-4 text-sky-600 payment-method" />
                                     <div>
                                         <p class="font-semibold text-slate-900">Cash</p>
                                         <p class="text-xs text-slate-500">Bayar langsung di kasir.</p>
                                     </div>
                                 </label>
                                 <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-sky-500">
-                                    <input type="radio" name="payment_method" value="qris" class="h-4 w-4 text-sky-600" />
+                                    <input type="radio" name="payment_method" value="qris" class="h-4 w-4 text-sky-600 payment-method" />
                                     <div>
                                         <p class="font-semibold text-slate-900">QRIS</p>
                                         <p class="text-xs text-slate-500">Bayar dengan scan QRIS.</p>
                                     </div>
                                 </label>
+                                <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-sky-500">
+                                    <input type="radio" name="payment_method" value="transfer" class="h-4 w-4 text-sky-600 payment-method" />
+                                    <div>
+                                        <p class="font-semibold text-slate-900">Transfer / Debit</p>
+                                        <p class="text-xs text-slate-500">Bayar melalui transfer atau debit.</p>
+                                    </div>
+                                </label>
                             </div>
                         </div>
-                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700">
+
+                        <div id="cashReceivedField" class="hidden rounded-3xl border border-slate-200 bg-slate-50 p-5">
+                            <label for="cashReceived" class="mb-2 block text-sm font-medium text-slate-700">Uang Diterima</label>
+                            <input id="cashReceived" name="cash_received" type="number" min="0" step="1000" placeholder="0" class="w-full rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                            <p id="cashError" class="mt-2 text-sm text-red-600 hidden">Jumlah uang diterima harus sama atau lebih besar dari total.</p>
+                            <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                                <div class="rounded-2xl bg-white p-3 shadow-sm">
+                                    <p class="text-xs text-slate-500">Total Belanja</p>
+                                    <p id="cashTotalAmount" class="mt-1 text-sm font-semibold text-slate-900">Rp {{ number_format($grandTotal, 0, ',', '.') }}</p>
+                                </div>
+                                <div class="rounded-2xl bg-white p-3 shadow-sm">
+                                    <p class="text-xs text-slate-500">Kembalian</p>
+                                    <p id="changeAmount" class="mt-1 text-sm font-semibold text-slate-900">Rp 0</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="payNowButton" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                             Bayar Sekarang
                         </button>
@@ -149,6 +173,74 @@
         </div>
     </div>
 </div>
+
+@if(session('receipt'))
+    @php $receipt = session('receipt'); @endphp
+    <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 p-4">
+        <div class="w-full max-w-md rounded-[2rem] bg-white p-5 shadow-2xl receipt-print">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                <div>
+                    <p class="text-sm uppercase tracking-[0.2em] text-slate-500">Nota Penjualan</p>
+                    <h2 class="text-xl font-semibold text-slate-900">Toko Kasir POS</h2>
+                </div>
+                <button type="button" onclick="closeReceiptModal()" class="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 no-print">×</button>
+            </div>
+
+            <div class="space-y-3 py-4 text-sm text-slate-700">
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <div>
+                        <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Tanggal</p>
+                        <p class="font-semibold text-slate-900">{{ $receipt['orderDate'] }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-[0.2em] text-slate-500">ID Transaksi</p>
+                        <p class="font-semibold text-slate-900">#{{ $receipt['orderId'] }}</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Metode Pembayaran</p>
+                    <p class="font-semibold text-slate-900">{{ $receipt['paymentMethod'] }}</p>
+                </div>
+            </div>
+
+            <div class="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 text-sm">
+                <table class="w-full text-left text-sm text-slate-700">
+                    <thead class="border-b border-slate-200 bg-slate-100">
+                        <tr>
+                            <th class="px-3 py-3">Produk</th>
+                            <th class="px-3 py-3 text-center">Qty</th>
+                            <th class="px-3 py-3 text-right">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                        @foreach($receipt['items'] as $item)
+                            <tr>
+                                <td class="px-3 py-3">{{ $item['name'] }}</td>
+                                <td class="px-3 py-3 text-center">{{ $item['qty'] }}</td>
+                                <td class="px-3 py-3 text-right">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="space-y-2 pt-4 text-sm text-slate-700">
+                <div class="flex justify-between"><span>Subtotal</span><span>Rp {{ number_format($receipt['subtotal'], 0, ',', '.') }}</span></div>
+                <div class="flex justify-between"><span>Pajak (11%)</span><span>Rp {{ number_format($receipt['tax'], 0, ',', '.') }}</span></div>
+                <div class="flex justify-between font-semibold text-slate-900"><span>Total</span><span>Rp {{ number_format($receipt['total'], 0, ',', '.') }}</span></div>
+                @if($receipt['paymentMethod'] === 'Cash')
+                    <div class="flex justify-between"><span>Uang Diterima</span><span>Rp {{ number_format($receipt['cashReceived'], 0, ',', '.') }}</span></div>
+                    <div class="flex justify-between"><span>Kembalian</span><span>Rp {{ number_format($receipt['change'], 0, ',', '.') }}</span></div>
+                @endif
+            </div>
+
+            <div class="mt-5 flex flex-col gap-3 no-print">
+                <button type="button" onclick="window.print()" class="rounded-2xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-700">Cetak Struk</button>
+                <button type="button" onclick="closeReceiptModal()" class="rounded-2xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100">Tutup</button>
+            </div>
+        </div>
+    </div>
+@endif
 @endsection
 
 @push('scripts')
@@ -186,6 +278,88 @@ document.addEventListener('DOMContentLoaded', function () {
             filterProducts();
         });
     });
+
+    const paymentMethods = document.querySelectorAll('.payment-method');
+    const cashReceivedField = document.getElementById('cashReceivedField');
+    const cashReceivedInput = document.getElementById('cashReceived');
+    const changeAmount = document.getElementById('changeAmount');
+    const payNowButton = document.getElementById('payNowButton');
+    const totalAmountText = document.getElementById('cashTotalAmount');
+    const totalValue = Number('{{ $grandTotal }}'.replace(/\./g, '')) || {{ $grandTotal }};
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
+    }
+
+    function updatePaymentInteraction() {
+        const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value;
+        if (!selectedMethod) return;
+
+        const useCash = selectedMethod === 'cash';
+        if (cashReceivedField) {
+            cashReceivedField.classList.toggle('hidden', !useCash);
+            cashReceivedField.classList.toggle('block', useCash);
+        }
+
+        let receivedValue = 0;
+        if (useCash && cashReceivedInput) {
+            receivedValue = Number(cashReceivedInput.value) || 0;
+        }
+
+        const change = Math.max(0, receivedValue - totalValue);
+        if (changeAmount) {
+            changeAmount.textContent = formatCurrency(change);
+        }
+
+        if (payNowButton) {
+            payNowButton.disabled = useCash ? receivedValue < totalValue : false;
+        }
+    }
+
+    paymentMethods.forEach(method => {
+        method.addEventListener('change', updatePaymentInteraction);
+    });
+
+    if (cashReceivedInput) {
+        cashReceivedInput.addEventListener('input', updatePaymentInteraction);
+    }
+
+    function openReceiptModal() {
+        const receiptModal = document.getElementById('receiptModal');
+        if (receiptModal) {
+            receiptModal.classList.remove('hidden');
+            receiptModal.classList.add('flex');
+        }
+    }
+
+    function closeReceiptModal() {
+        const receiptModal = document.getElementById('receiptModal');
+        if (receiptModal) {
+            receiptModal.classList.add('hidden');
+            receiptModal.classList.remove('flex');
+        }
+    }
+
+    window.closeReceiptModal = closeReceiptModal;
+
+    if (document.getElementById('receiptModal')) {
+        openReceiptModal();
+    }
+
+    updatePaymentInteraction();
 });
 </script>
+@endpush
+
+@push('styles')
+<style>
+@media print {
+    body * { visibility: hidden !important; }
+    .receipt-print, .receipt-print * { visibility: visible !important; }
+    .receipt-print { position: absolute; left: 0; top: 0; width: 80mm; padding: 0; margin: 0; }
+    .receipt-print table { width: 100% !important; border-collapse: collapse !important; }
+    .receipt-print th, .receipt-print td { border: none !important; }
+    .receipt-print .no-print { display: none !important; }
+}
+</style>
 @endpush

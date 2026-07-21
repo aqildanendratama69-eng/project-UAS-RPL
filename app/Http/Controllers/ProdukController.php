@@ -35,7 +35,7 @@ class ProdukController extends Controller
         $rawProducts = $query->get()->map(function ($item) {
             $stock = $item->persediaan->stok ?? 0;
             $minStock = $item->min_stok ?? 5;
-            $status = $stock <= 0 ? 'Habis' : ($stock <= $minStock ? 'Hampir Habis' : 'Tersedia');
+            $status = $stock <= 0 ? 'Habis' : ($stock <= $minStock ? 'Menipis' : 'Tersedia');
 
             return [
                 'id' => $item->id_barang,
@@ -63,7 +63,7 @@ class ProdukController extends Controller
             'total_varian_kategori' => $rawProducts->pluck('category')->unique()->count(),
         ];
 
-        $perPage = 8;
+        $perPage = (int) $request->get('per_page', 10);
         $page = Paginator::resolveCurrentPage();
         $products = new LengthAwarePaginator(
             $rawProducts->forPage($page, $perPage)->values(),
@@ -72,7 +72,7 @@ class ProdukController extends Controller
             $page,
             ['path' => Paginator::resolveCurrentPath(), 'query' => $request->query()]
         );
-
+        $products->withQueryString();
         $kategoris = Kategori::all();
 
         return view('products', compact('products', 'kategoris', 'summary'));
@@ -89,7 +89,7 @@ class ProdukController extends Controller
             'harga_beli' => 'required|integer|min:0',
             'stock' => 'required|integer|min:0',
             'min_stok' => 'required|integer|min:0',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $kategori = Kategori::firstOrCreate(['nama_kategori' => $request->category]);
@@ -138,7 +138,7 @@ class ProdukController extends Controller
             'harga_beli' => 'required|integer|min:0',
             'stock' => 'required|integer|min:0',
             'min_stok' => 'required|integer|min:0',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $barang = Barang::findOrFail($request->id);

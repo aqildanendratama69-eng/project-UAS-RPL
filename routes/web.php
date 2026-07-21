@@ -19,6 +19,9 @@ Route::get('/', function () {
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
+Route::get('/dashboard/data', [DashboardController::class, 'data'])
+    ->name('dashboard.data');
+
 // Auth
 Route::get('/login', [AuthController::class, 'showLoginForm'])
     ->name('login');

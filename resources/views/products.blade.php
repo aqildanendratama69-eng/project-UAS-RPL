@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Produk')
+@section('title', 'Katalog Produk')
 @section('subtitle', 'Kelola katalog produk toko')
 
 @section('header-action')
@@ -51,28 +51,26 @@
         </div>
     @endif
 
-    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-5 grid-cols-1 md:grid-cols-3">
         <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
-            <p class="text-sm font-medium text-gray-500">Total Produk</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">{{ $summary['total_produk'] }}</p>
+            <p class="text-sm font-medium text-gray-500">Total Jenis Barang</p>
+            <p class="mt-2 text-3xl font-bold text-gray-900">13</p>
+            <p class="mt-2 text-sm text-gray-500">Variasi produk terdaftar di warung.</p>
         </div>
         <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
-            <p class="text-sm font-medium text-gray-500">Total Stok</p>
-            <p class="mt-2 text-3xl font-bold text-blue-600">{{ number_format($summary['total_stok']) }}</p>
+            <p class="text-sm font-medium text-gray-500">Kelompok Barang</p>
+            <p class="mt-2 text-3xl font-bold text-gray-900">3</p>
+            <p class="mt-2 text-sm text-gray-500">Kategori: Sembako, Makanan, Minuman.</p>
         </div>
-        <div class="rounded-2xl bg-orange-50 p-6 shadow-sm border border-orange-100">
-            <p class="text-sm font-medium text-orange-600">Produk Stok Rendah</p>
-            <p class="mt-2 text-3xl font-bold text-orange-600">{{ $summary['stok_menipis'] }}</p>
-            <p class="mt-1 text-xs text-orange-500">Stok di bawah minimum</p>
-        </div>
-        <div class="rounded-2xl bg-red-50 p-6 shadow-sm border border-red-100">
-            <p class="text-sm font-medium text-red-600">Stok Habis</p>
-            <p class="mt-2 text-3xl font-bold text-red-600">{{ $summary['stok_habis'] }}</p>
+        <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
+            <p class="text-sm font-medium text-gray-500">Produk Termahal</p>
+            <p class="mt-2 text-3xl font-bold text-gray-900">Rp 85.000</p>
+            <p class="mt-2 text-sm text-gray-500">Beras Bulog 5Kg (Nilai jual tertinggi).</p>
         </div>
     </div>
 
     <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <div class="mb-6 flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="text-sm text-gray-500">Total produk terdaftar dalam sistem</p>
                 <p class="text-xl font-semibold text-gray-900">{{ $summary['total_produk'] }}</p>
@@ -93,7 +91,7 @@
                 <select name="status" class="rounded-xl border border-gray-200 bg-white py-2.5 px-4 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                     <option value="">Semua Status</option>
                     <option value="Tersedia" {{ request('status') === 'Tersedia' ? 'selected' : '' }}>Tersedia</option>
-                    <option value="Hampir Habis" {{ request('status') === 'Hampir Habis' ? 'selected' : '' }}>Hampir Habis</option>
+                    <option value="Menipis" {{ request('status') === 'Menipis' ? 'selected' : '' }}>Menipis</option>
                     <option value="Habis" {{ request('status') === 'Habis' ? 'selected' : '' }}>Habis</option>
                 </select>
                 <button type="submit" class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/10 transition hover:bg-blue-700">Filter</button>
@@ -102,7 +100,7 @@
     </div>
 </div>
 
-<div class="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+<div class="mt-6 rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
     @if(session('successAdded'))
         @php $added = session('successAdded'); @endphp
         <div class="border-b border-gray-100 bg-green-50 px-6 py-5">
@@ -140,6 +138,21 @@
             </div>
         </div>
     @endif
+
+    {{-- Controls Bar (Tampilkan per halaman) --}}
+    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+        <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Daftar Katalog Barang</span>
+        <div class="flex items-center space-x-2">
+            <label class="text-xs font-medium text-gray-600">Tampilkan:</label>
+            <select onchange="window.location.href = this.value" class="rounded-xl border border-gray-200 bg-white py-1.5 px-3 text-xs font-semibold text-gray-700 outline-none shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition cursor-pointer">
+                <option value="{{ request()->fullUrlWithQuery(['per_page' => 10]) }}" {{ (int)request('per_page', 10) === 10 ? 'selected' : '' }}>10 baris</option>
+                <option value="{{ request()->fullUrlWithQuery(['per_page' => 20]) }}" {{ (int)request('per_page') === 20 ? 'selected' : '' }}>20 baris</option>
+                <option value="{{ request()->fullUrlWithQuery(['per_page' => 30]) }}" {{ (int)request('per_page') === 30 ? 'selected' : '' }}>30 baris</option>
+                <option value="{{ request()->fullUrlWithQuery(['per_page' => 50]) }}" {{ (int)request('per_page') === 50 ? 'selected' : '' }}>50 baris</option>
+            </select>
+        </div>
+    </div>
+
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -148,9 +161,9 @@
                     <th class="px-6 py-4">SKU</th>
                     <th class="px-6 py-4">Nama Produk</th>
                     <th class="px-6 py-4">Kategori</th>
-                    <th class="px-6 py-4">Stok</th>
+                    <th class="px-6 py-4">Harga Beli</th>
+                    <th class="px-6 py-4">Harga Jual</th>
                     <th class="px-6 py-4">Status</th>
-                    <th class="px-6 py-4">Harga</th>
                     <th class="px-6 py-4 text-center">Aksi</th>
                 </tr>
             </thead>
@@ -161,7 +174,7 @@
                         <td class="px-6 py-4 font-medium text-gray-600">{{ $product['sku'] }}</td>
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
-                                        <div class="h-10 w-10 overflow-hidden rounded-lg bg-gray-100">
+                                <div class="h-10 w-10 overflow-hidden rounded-lg bg-gray-100 flex-shrink-0">
                                     @if($product['photo'])
                                         <img src="{{ asset('uploads/' . $product['photo']) }}" alt="{{ $product['name'] }}" class="h-full w-full object-cover">
                                     @else
@@ -174,6 +187,8 @@
                                     <span class="font-medium text-gray-900">{{ $product['name'] }}</span>
                                     @if($product['description'])
                                         <p class="text-xs text-gray-500">{{ $product['description'] }}</p>
+                                    @else
+                                        <p class="text-xs text-gray-400">Tidak ada deskripsi.</p>
                                     @endif
                                 </div>
                             </div>
@@ -181,19 +196,17 @@
                         <td class="px-6 py-4">
                             <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">{{ $product['category'] }}</span>
                         </td>
-                        <td class="px-6 py-4 font-semibold {{ $product['stock'] <= 0 ? 'text-red-600' : ($product['stock'] <= $product['min_stock'] ? 'text-orange-600' : 'text-green-600') }}">
-                            {{ $product['stock'] }}
-                        </td>
+                        <td class="px-6 py-4 font-semibold text-gray-900">Rp {{ number_format($product['buy_price'] ?? 0, 0, ',', '.') }}</td>
+                        <td class="px-6 py-4 font-semibold text-gray-900">Rp {{ number_format($product['price'], 0, ',', '.') }}</td>
                         <td class="px-6 py-4">
                             @if ($product['status'] === 'Habis')
                                 <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">Habis</span>
-                            @elseif ($product['status'] === 'Hampir Habis')
-                                <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">Hampir Habis</span>
+                            @elseif ($product['status'] === 'Menipis')
+                                <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">Menipis</span>
                             @else
                                 <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Tersedia</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 font-semibold text-gray-900">Rp {{ number_format($product['price'], 0, ',', '.') }}</td>
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button"
@@ -217,8 +230,8 @@
             </tbody>
         </table>
     </div>
-    <div class="border-t border-gray-100 bg-white px-6 py-4 text-right">
-        {{ $products->links() }}
+    <div class="border-t border-gray-100 bg-white px-6 py-4 flex items-center justify-end">
+        {{ $products->withQueryString()->links() }}
     </div>
 </div>
 
@@ -236,7 +249,7 @@
             <div class="grid gap-4 lg:grid-cols-2">
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">SKU / Kode Barang</label>
-                    <input name="sku" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="Contoh: SKU-2023-001">
+                    <input name="sku" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="Contoh: SKU-2026-001">
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Nama Produk</label>
@@ -257,23 +270,23 @@
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Foto Produk</label>
-                    <input name="foto" type="file" accept="image/png, image/jpeg" class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 outline-none file:mr-4 file:rounded-full file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                    <input name="foto" type="file" accept="image/png, image/jpeg, image/webp" class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 outline-none file:mr-4 file:rounded-full file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Harga Beli (Rp)</label>
-                    <input name="harga_beli" type="number" min="0" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="Rp 0">
+                    <input name="harga_beli" type="number" min="0" step="1" inputmode="numeric" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="Rp 0" oninput="clampNonNegative(this)">
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Harga Jual (Rp)</label>
-                    <input name="price" type="number" min="0" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="Rp 0">
+                    <input name="price" type="number" min="0" step="1" inputmode="numeric" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="Rp 0" oninput="clampNonNegative(this)">
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Stok Awal</label>
-                    <input name="stock" type="number" min="0" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="0">
+                    <input name="stock" type="number" min="0" step="1" inputmode="numeric" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="0" oninput="clampNonNegative(this)">
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Min. Stok (Alert)</label>
-                    <input name="min_stok" type="number" min="0" required value="5" class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="5">
+                    <input name="min_stok" type="number" min="0" step="1" inputmode="numeric" required value="5" class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="5" oninput="clampNonNegative(this)">
                 </div>
             </div>
             <div class="flex gap-3 pt-2">
@@ -302,6 +315,10 @@
                     <input name="sku" id="edit_sku" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                 </div>
                 <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700">Nama Produk</label>
+                    <input name="name" id="edit_name" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                </div>
+                <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Kategori</label>
                     <input name="category" id="edit_category" required list="kategoriList" class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                 </div>
@@ -311,23 +328,23 @@
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Foto Produk</label>
-                    <input name="foto" id="edit_foto" type="file" accept="image/png, image/jpeg" class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 outline-none file:mr-4 file:rounded-full file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                    <input name="foto" id="edit_foto" type="file" accept="image/png, image/jpeg, image/webp" class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 outline-none file:mr-4 file:rounded-full file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Harga Beli (Rp)</label>
-                    <input name="harga_beli" id="edit_harga_beli" type="number" min="0" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    <input name="harga_beli" id="edit_harga_beli" type="number" min="0" step="1" inputmode="numeric" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" oninput="clampNonNegative(this)">
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Harga Jual (Rp)</label>
-                    <input name="price" id="edit_price" type="number" min="0" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    <input name="price" id="edit_price" type="number" min="0" step="1" inputmode="numeric" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" oninput="clampNonNegative(this)">
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Stok</label>
-                    <input name="stock" id="edit_stock" type="number" min="0" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    <input name="stock" id="edit_stock" type="number" min="0" step="1" inputmode="numeric" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" oninput="clampNonNegative(this)">
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">Min. Stok (Alert)</label>
-                    <input name="min_stok" id="edit_min_stok" type="number" min="0" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    <input name="min_stok" id="edit_min_stok" type="number" min="0" step="1" inputmode="numeric" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" oninput="clampNonNegative(this)">
                 </div>
             </div>
             <div class="flex gap-3 pt-2">
@@ -350,15 +367,20 @@ function closeModal(id) {
     document.getElementById(id).classList.remove('flex');
 }
 function openEditModal(product) {
-    document.getElementById('edit_id').value = product.id;
-    document.getElementById('edit_sku').value = product.sku;
-    document.getElementById('edit_name').value = product.name;
-    document.getElementById('edit_category').value = product.category;
-    document.getElementById('edit_deskripsi').value = product.description || '';
-    document.getElementById('edit_harga_beli').value = product.buy_price || 0;
-    document.getElementById('edit_price').value = product.price;
-    document.getElementById('edit_stock').value = product.stock;
-    document.getElementById('edit_min_stok').value = product.min_stock || 5;
+    const setIf = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value;
+    };
+
+    setIf('edit_id', product.id);
+    setIf('edit_sku', product.sku);
+    setIf('edit_name', product.name || '');
+    setIf('edit_category', product.category || '');
+    setIf('edit_deskripsi', product.description || '');
+    setIf('edit_harga_beli', product.buy_price || 0);
+    setIf('edit_price', product.price || 0);
+    setIf('edit_stock', product.stock || 0);
+    setIf('edit_min_stok', product.min_stock || 5);
     openModal('editModal');
 }
 function closeSuccessModal() {
@@ -366,6 +388,13 @@ function closeSuccessModal() {
     if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+    }
+}
+function clampNonNegative(input) {
+    if (!input) return;
+    const value = Number(input.value);
+    if (Number.isNaN(value) || value < 0) {
+        input.value = 0;
     }
 }
 window.addEventListener('DOMContentLoaded', function () {

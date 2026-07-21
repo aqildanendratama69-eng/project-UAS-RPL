@@ -7,17 +7,19 @@ use App\Models\Kategori;
 use App\Models\Persediaan;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class PersediaanController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $barang = Barang::with('kategori', 'persediaan')->get();
 
         $products = $barang->map(function ($item) {
             $stock = $item->persediaan->stok ?? 0;
             $minStock = $item->min_stok ?? 5;
-            $status = $stock <= 0 ? 'Habis' : ($stock <= $minStock ? 'Hampir Habis' : 'Tersedia');
+            $status = $stock <= 0 ? 'Habis' : ($stock <= $minStock ? 'Menipis' : 'Tersedia');
             $location = 'Rak ' . chr(65 + ($item->id_barang % 4));
             // generate realistic-looking "last updated" labels for display
             $r = rand(0, 3);
@@ -55,7 +57,19 @@ class PersediaanController extends Controller
             'stock_in_today' => 0,
         ];
 
-        return view('inventory', compact('products', 'summary'));
+        // Pagination: gunakan per_page dari request, default 10
+        $perPage = (int) $request->get('per_page', 10);
+        $page = Paginator::resolveCurrentPage();
+        $paginated = new LengthAwarePaginator(
+            $products->forPage($page, $perPage)->values(),
+            $products->count(),
+            $perPage,
+            $page,
+            ['path' => Paginator::resolveCurrentPath(), 'query' => $request->query()]
+        );
+        $paginated->withQueryString();
+
+        return view('inventory', ['products' => $paginated, 'summary' => $summary]);
     }
 
     public function update(Request $request)
